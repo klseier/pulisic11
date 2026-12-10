@@ -95,6 +95,7 @@ window.SITE_DATA = {
   ],
 
   recentResults: [
+    { comp: "Europa League", home: "AC Milan", away: "Sunderland", score: "3–0", date: "2026-12-10" },
     { comp: "Europa League", home: "Olympiacos", away: "AC Milan", score: "2–4", date: "2026-11-26", pulisic: { en: "Goal (71') + assist", it: "Gol (71') + assist" } },
     { comp: "Serie A", home: "Genoa", away: "AC Milan", score: "1–2", date: "2026-11-08", pulisic: { en: "Goal (19')", it: "Gol (19')" } },
     { comp: "Europa League", home: "AC Milan", away: "Ferencváros", score: "0–2", date: "2026-11-05" },
