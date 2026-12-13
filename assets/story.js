@@ -60,7 +60,8 @@
     return lines;
   }
 
-  var FRAME = { x: PAD, y: 560, w: W - 2 * PAD, h: 760 };
+  var OTD_FRAME = { x: PAD, y: 560, w: W - 2 * PAD, h: 760 }, MS_FRAME = { x: PAD, y: 860, w: W - 2 * PAD, h: 560 };
+  var FRAME = OTD_FRAME;
   // photo: { img, iw, ih, s (zoom ≥ 1 over "cover"), ox, oy (centre offset in canvas px) }
   function photoRect(ph) {
     var cover = Math.max(FRAME.w / ph.iw, FRAME.h / ph.ih), k = cover * ph.s;
@@ -74,7 +75,119 @@
     var mx = (ph.iw * k - FRAME.w) / 2, my = (ph.ih * k - FRAME.h) / 2;
     ph.ox = Math.min(Math.max(ph.ox, -mx), mx); ph.oy = Math.min(Math.max(ph.oy, -my), my);
   }
+  // frame corners and the empty-frame look, shared by both cards
+  function frame(c, fr, photo, corner, dash, ghost, mark) {
+    var fx = fr.x, fy = fr.y, fw = fr.w, fh = fr.h;
+    c.save(); rr(c, fx, fy, fw, fh, 40); c.clip();
+    if (photo) {
+      var pr = photoRect(photo);
+      c.imageSmoothingQuality = "high";
+      c.drawImage(photo.img, pr.x, pr.y, pr.w, pr.h);
+    } else if (mark) {
+      c.fillStyle = ghost; c.textAlign = "center"; c.textBaseline = "middle";
+      c.font = "900 500px " + DISPLAY; c.fillText(mark, W / 2, fy + fh / 2 + 30);
+    }
+    c.restore();
+    c.textAlign = "left"; c.textBaseline = "alphabetic";
+    if (!photo) { c.setLineDash([22, 16]); c.lineWidth = 5; c.strokeStyle = dash; rr(c, fx, fy, fw, fh, 40); c.stroke(); c.setLineDash([]); }
+    c.lineWidth = 12; c.strokeStyle = corner; c.lineCap = "round";
+    var L = 96, r = 40;
+    [[fx, fy, 1, 1], [fx + fw, fy, -1, 1], [fx, fy + fh, 1, -1], [fx + fw, fy + fh, -1, -1]].forEach(function (k) {
+      var x = k[0], y = k[1], sx = k[2], sy = k[3];
+      c.beginPath(); c.moveTo(x, y + sy * L); c.lineTo(x, y + sy * r); c.arcTo(x, y, x + sx * r, y, r); c.lineTo(x + sx * L, y); c.stroke();
+    });
+  }
+  function footer(c, muted, fg, accent) {
+    c.font = "600 38px " + TEXT; c.fillStyle = muted; c.fillText("@c.pulisic11", PAD, 1850);
+    c.font = "900 66px " + DISPLAY; var wCP = c.measureText("CP").width, w11 = c.measureText("11").width;
+    c.fillStyle = fg; c.fillText("CP", W - PAD - wCP - w11, 1852);
+    c.fillStyle = accent; c.fillText("11", W - PAD - w11, 1852);
+  }
+
+  /* milestone card (every 50 goals): night-black, red glow, soft sunburst, confetti, a giant number */
+  var GOLD = "#FFD166", RED = "#C0182F", PINK = "#FF4B5F";
+  function drawMilestone(item, photo, cv) {
+    var CP = window.CP11, c = cv.getContext("2d");
+    c.fillStyle = "#121011"; c.fillRect(0, 0, W, H);
+    var g1 = c.createRadialGradient(330, 560, 40, 330, 560, 1000);
+    g1.addColorStop(0, "rgba(192,24,47,.55)"); g1.addColorStop(.55, "rgba(192,24,47,.12)"); g1.addColorStop(1, "rgba(192,24,47,0)");
+    c.fillStyle = g1; c.fillRect(0, 0, W, H);
+    // sunburst behind the number
+    c.save(); c.translate(330, 560); c.fillStyle = "rgba(255,255,255,.035)";
+    for (var i = 0; i < 24; i += 2) {
+      var a0 = i * Math.PI / 12, a1 = (i + 1) * Math.PI / 12;
+      c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 1500, a0, a1); c.closePath(); c.fill();
+    }
+    c.restore();
+    var num = String(item.n), base = 790;
+    var ns = fitSize(c, num, function (s) { return "900 " + s + "px " + DISPLAY; }, 640, 300, 620);
+    c.font = "900 " + ns + "px " + DISPLAY;
+    var nw = c.measureText(num).width, cx = PAD + nw + 50, cw = W - PAD - cx;
+    // confetti (same pattern every time), never over the words
+    var keepOut = [[PAD - 20, 100, 720, 200], [PAD - 20, base - ns * .78, PAD + nw + 30, base + 30], [cx - 20, base - 330, W, base + 30]];
+    function clear(x, y) { return !keepOut.some(function (b) { return x > b[0] && x < b[2] && y > b[1] && y < b[3]; }); }
+    var seed = item.n * 7919 + 17;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var cols = [PINK, RED, "#FFFFFF", GOLD, PINK];
+    for (var k = 0; k < 140; k++) {
+      var x = rnd() * W, y = 50 + rnd() * 780, big = rnd() < .2;
+      if (!clear(x, y)) continue;
+      c.save(); c.translate(x, y); c.rotate(rnd() * 6.28); c.globalAlpha = .35 + rnd() * .55;
+      c.fillStyle = cols[k % cols.length];
+      if (rnd() < .3) { c.beginPath(); c.arc(0, 0, big ? 9 : 6, 0, 6.29); c.fill(); }
+      else c.fillRect(-7, -13, big ? 18 : 12, big ? 32 : 22);
+      c.restore();
+    }
+    c.globalAlpha = 1;
+    stripes(c, [RED, "#121011"], [70, 30]);
+
+    c.textBaseline = "alphabetic";
+    c.font = "800 40px " + TEXT; c.fillStyle = GOLD;
+    if ("letterSpacing" in c) c.letterSpacing = "6px";
+    c.fillText(CP.t("ms.title").toUpperCase(), PAD, 170);
+    if ("letterSpacing" in c) c.letterSpacing = "0px";
+
+    // the number, with a red offset shadow and a warm glow
+    c.font = "900 " + ns + "px " + DISPLAY;
+    c.fillStyle = RED; c.fillText(num, PAD + 16, base + 16);
+    c.save(); c.shadowColor = "rgba(255,209,102,.45)"; c.shadowBlur = 60;
+    var gN = c.createLinearGradient(0, base - ns * .8, 0, base);
+    gN.addColorStop(0, "#FFFFFF"); gN.addColorStop(1, "#FFE7B0");
+    c.fillStyle = gN; c.fillText(num, PAD, base); c.restore();
+
+    // right of the number: GOALS / for AC Milan / date
+    var big = CP.t("ms.big").toUpperCase(), forT = CP.t("ms.for").toUpperCase();
+    var s1 = fitSize(c, big, function (s) { return "900 " + s + "px " + DISPLAY; }, 190, 60, cw);
+    c.font = "900 " + s1 + "px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(big, cx, base - 190);
+    var s2 = fitSize(c, forT, function (s) { return "900 " + s + "px " + DISPLAY; }, 84, 40, cw);
+    c.font = "900 " + s2 + "px " + DISPLAY; c.fillStyle = PINK; c.fillText(forT, cx, base - 190 + s2 + 14);
+    var dt = new Date(item.d + "T12:00:00Z");
+    var ds = new Intl.DateTimeFormat(CP.locale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(dt).replace(".", "").toUpperCase();
+    c.font = "600 42px " + TEXT; c.fillStyle = "rgba(255,255,255,.62)";
+    c.fillText(ds, cx, base - 8);
+
+    frame(c, MS_FRAME, photo, GOLD, "rgba(255,209,102,.35)", "rgba(255,255,255,.05)", "★");
+
+    // the sentence and the match
+    var ty = MS_FRAME.y + MS_FRAME.h + 50, tw = W - 2 * PAD, size = 72, lines;
+    for (; size >= 44; size -= 2) { c.font = "700 " + size + "px " + TEXT; lines = wrap(c, item.text, tw); if (lines.length <= 2) break; }
+    c.fillStyle = "#FFFFFF";
+    lines.forEach(function (ln, i) { c.fillText(ln, PAD, ty + size + i * size * 1.22); });
+    if (item.match) {
+      var my = ty + size + lines.length * size * 1.22 + 24;
+      c.font = "500 40px " + TEXT; c.fillStyle = GOLD;
+      var ml = wrap(c, item.match, tw);
+      ml.slice(0, 2).forEach(function (ln, i) { c.fillText(ln, PAD, my + i * 52); });
+    }
+    footer(c, "rgba(255,255,255,.58)", "#FFFFFF", PINK);
+    return cv;
+  }
+
   function draw(item, photo, target) {
+    if (item.kind === "milestone") {
+      var mc = target || document.createElement("canvas"); mc.width = W; mc.height = H;
+      return drawMilestone(item, photo, mc);
+    }
     var CP = window.CP11, th = THEMES[item.type] || THEMES.career;
     var cv = target || document.createElement("canvas"); cv.width = W; cv.height = H;
     var c = cv.getContext("2d");
@@ -259,12 +372,13 @@
     ph.ox = (at.x - cx) - (at.x - cx - base.ox) * f;
     ph.oy = (at.y - cy) - (at.y - cy - base.oy) * f;
   }
-  function open() {
-    var CP = window.CP11, item = CP && CP.otd();
+  function open(given) {
+    var CP = window.CP11, item = given && given.kind ? given : CP && CP.otd();
     if (!item || sheet) return;
+    FRAME = item.kind === "milestone" ? MS_FRAME : OTD_FRAME;
     CP.pauseOtd(true);
     fontsReady().then(function () {
-      var name = "pulisic-" + item.d + ".png";
+      var name = item.kind === "milestone" ? "pulisic-" + item.n + "-goals-milan.png" : "pulisic-" + item.d + ".png";
       var canShare = false;
       try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"], { type: "image/png" })], name, { type: "image/png" })] })); } catch (e) {}
       sheet = document.createElement("div");

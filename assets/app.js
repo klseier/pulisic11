@@ -507,7 +507,8 @@
       if (!h || !el || el.hidden) return null;
       return { d: h.d, type: h.t, text: h.text, week: !!el.dataset.week, label: $("otdLabel").textContent };
     },
-    pauseOtd: function (on) { otdPaused = !!on; }
+    pauseOtd: function (on) { otdPaused = !!on; },
+    milestone: function () { var ms = milestoneInfo(); return msActive(ms) ? msStoryItem(ms) : null; }
   };
   function scheduleOtd() {
     if (otdTimer) clearTimeout(otdTimer);
@@ -680,6 +681,135 @@
     }
     requestAnimationFrame(step);
   }
+  /* ---------- round-number milestone (every 50 goals for Milan) ----------
+     Shown for two days from the match day: a celebration over the badge for a few seconds,
+     a small chip in the badge to replay it, and a story card (assets/story.js).
+     Preview any time with ?milestone in the address. */
+  var MS_STEP = 50, msCel = null, msTimer = null, msPlayed = false;
+  function msPreview() { return /[?&#]milestone\b/.test(location.search + location.hash); }
+  function milestoneInfo() {
+    var tot = D.clubStats.milanTotals || {}, g = tot.goals || 0, log = withManualLog(), hit = null, last = null;
+    Object.keys(log).filter(function (d) { return !tot.asOf || d > tot.asOf; }).sort().forEach(function (d) {
+      var add = log[d].g || 0;
+      if (!add) return;
+      var before = g; g += add; last = { date: d, before: before, after: g };
+      var m = Math.floor(g / MS_STEP) * MS_STEP;
+      if (m > before && m > 0) hit = { n: m, date: d, before: before };
+    });
+    if (!hit && msPreview() && last) hit = { n: (Math.floor(last.before / MS_STEP) + 1) * MS_STEP, date: last.date, before: last.after - 1, preview: true };
+    if (!hit) return null;
+    var gl = ((D.goals && D.goals.list) || []).filter(function (x) { return x.date === hit.date; })[0];
+    var rr = (D.recentResults || []).filter(function (x) { return x.date === hit.date; })[0];
+    var m0 = gl || rr || {};
+    hit.home = m0.home || ""; hit.away = m0.away || ""; hit.score = m0.score || ""; hit.comp = m0.comp || "";
+    var mins = (gl && gl.minutes) || [];
+    hit.minute = mins[Math.max(0, hit.n - hit.before - 1)] || mins[0] || "";
+    return hit;
+  }
+  function msActive(ms) {
+    if (!ms) return false;
+    if (ms.preview) return true;
+    var now = Date.now(), day = Date.parse(ms.date + "T00:00:00Z");
+    return now >= day - 3 * 3600e3 && now - Date.parse(ms.date + "T12:00:00Z") < 2 * 864e5;
+  }
+  function msMatchLine(ms, withDate) {
+    var parts = [];
+    if (withDate) parts.push(new Date(ms.date + "T12:00:00Z").toLocaleDateString(locale(), { day: "numeric", month: "short", timeZone: "UTC" }));
+    if (ms.home) parts.push(ms.home + " – " + ms.away + (ms.score && withDate !== "short" ? " " + ms.score : ""));
+    if (ms.minute) parts.push(ms.minute);
+    return parts.join(" · ");
+  }
+  function msStoryItem(ms) {
+    return { kind: "milestone", n: ms.n, d: ms.date, text: t("ms.text", { n: ms.n }),
+      match: [ms.home ? ms.home + " – " + ms.away + (ms.score ? " " + ms.score : "") : "", ms.minute, ms.comp].filter(Boolean).join(" · ") };
+  }
+  function msDecorate(el) {
+    var ms = milestoneInfo();
+    if (!msActive(ms)) return;
+    var head = el.querySelector(".ach-head");
+    if (head && !head.querySelector(".ach-ms")) {
+      var chip = document.createElement("button");
+      chip.type = "button"; chip.className = "ach-ms"; chip.title = t("ms.replay");
+      chip.innerHTML = '<span aria-hidden="true">★</span> ' + ms.n;
+      head.appendChild(chip);
+    }
+    if (msCel) el.appendChild(msCel);
+  }
+  function msConfetti(cv) {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !cv.getContext || !window.requestAnimationFrame) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = w * dpr; cv.height = h * dpr;
+    var c = cv.getContext("2d"); c.scale(dpr, dpr);
+    var cols = ["#FF4B5F", "#C0182F", "#FFFFFF", "#FFD166", "#FF4B5F"], ps = [], t0 = null;
+    function burst(x, y, n, dir) {
+      for (var i = 0; i < n; i++) {
+        var a = -Math.PI / 2 + dir * (0.15 + Math.random() * 0.65), v = 4 + Math.random() * 5.5;
+        ps.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6.3, vr: (Math.random() - .5) * .35,
+          w: 4 + Math.random() * 5, h: 7 + Math.random() * 6, col: cols[i % cols.length], life: 1 });
+      }
+    }
+    burst(0, h, 55, 1); burst(w, h, 55, -1);
+    setTimeout(function () { if (msCel) burst(w / 2, h, 50, Math.random() < .5 ? 1 : -1); }, 900);
+    function step(ts) {
+      if (t0 !== null && !cv.isConnected) return;
+      if (t0 === null) t0 = ts;
+      c.clearRect(0, 0, w, h);
+      ps.forEach(function (p) {
+        p.vy += 0.16; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        if (p.y > h + 20) p.life = 0;
+        if (!p.life) return;
+        c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.scale(1, Math.cos(p.r * 2));
+        c.fillStyle = p.col; c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); c.restore();
+      });
+      ps = ps.filter(function (p) { return p.life; });
+      if (ts - t0 < 7000) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function msHide() {
+    clearTimeout(msTimer);
+    if (!msCel) return;
+    var c = msCel; msCel = null;
+    c.classList.add("out");
+    setTimeout(function () { c.remove(); }, 600);
+  }
+  function msCelebrate() {
+    var el = $("heroAch"), ms = milestoneInfo();
+    if (!el || el.hidden || !msActive(ms)) return;
+    msHide();
+    var cel = document.createElement("span");
+    cel.className = "ach-cel"; cel.setAttribute("role", "status");
+    cel.innerHTML = '<canvas class="cel-fx" aria-hidden="true"></canvas>' +
+      '<span class="cel-in"><b class="cel-n">' + ms.n + '</b><span class="cel-txt">' +
+      '<span class="cel-k">' + esc(t("ms.kicker")) + '</span>' +
+      '<span class="cel-l">' + esc(t("ms.goals")) + '</span>' +
+      '<span class="cel-m">' + esc(msMatchLine(ms, "short")) + '</span></span></span>' +
+      '<button type="button" class="cel-story">' + esc(t("ms.story")) + ' <span aria-hidden="true">↗</span></button>';
+    msCel = cel; el.appendChild(cel);
+    msConfetti(cel.querySelector("canvas"));
+    msTimer = setTimeout(msHide, 8000);
+  }
+  function msOnce() {
+    if (msPlayed) return;
+    var ms = milestoneInfo();
+    if (!msActive(ms)) return;
+    msPlayed = true;
+    setTimeout(msCelebrate, 900);              // after the count-up has started
+  }
+  // clicks inside the badge (it is a link to the goals list): chip replays, story button opens the card, tap closes
+  document.addEventListener("click", function (e) {
+    var chip = e.target.closest && e.target.closest(".ach-ms"), story = e.target.closest && e.target.closest(".cel-story"),
+      cel = e.target.closest && e.target.closest(".ach-cel");
+    if (!chip && !story && !cel) return;
+    e.preventDefault(); e.stopPropagation();
+    if (story) {
+      var ms = milestoneInfo();
+      if (ms && window.CP11Story) { msHide(); window.CP11Story.open(msStoryItem(ms)); }
+    } else if (chip) msCelebrate();
+    else msHide();
+  }, true);
+
   function renderHeroAch() {
     var el = $("heroAch");
     if (!el) return;
@@ -710,6 +840,7 @@
     el.innerHTML = '<span class="ach-head"><span>' + esc(t("ach.title")) + "</span>" + trophy + "</span>" +
       '<span class="ach-row">' + cell(c.goals, t("stats.goals"), 10, "g") + cell(c.assists, t("stats.assists"), 10, "a") + "</span>" + season;
     countUp(el);
+    msDecorate(el);
     el.setAttribute("aria-label", t("ach.title") + ": " + c.goals + " " + t("stats.goals") + ", " + c.assists + " " + t("stats.assists"));
     el.hidden = false;
   }
@@ -1116,7 +1247,7 @@
   if (location.protocol !== "file:") {
     fetch("data/live.json", { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (live) { if (live) { merge(live); renderAll(); } })
-      .catch(function () { /* snapshot only */ });
-  }
+      .then(function (live) { if (live) { merge(live); renderAll(); } msOnce(); })
+      .catch(function () { /* snapshot only */ msOnce(); });
+  } else msOnce();
 })();
