@@ -582,8 +582,10 @@
   function renderHeroEvent() {
     var el = $("heroEvent");
     if (!el) return;
-    var ev = (D.events || []).filter(function (e) { var age = Date.now() - Date.parse(e.at); return age >= 0 && age < 2 * 864e5; })
-      .sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); })[0];
+    // a club event counts from its match day, not from when the feed noticed it (scorers can arrive days late)
+    function evRef(e) { return e.date ? Date.parse(e.date + "T12:00:00Z") : Date.parse(e.at); }
+    var ev = (D.events || []).filter(function (e) { return Date.now() >= Date.parse(e.at) && Date.now() - evRef(e) < 2 * 864e5; })
+      .sort(function (a, b) { return evRef(b) - evRef(a) || Date.parse(b.at) - Date.parse(a.at); })[0];
     if (!ev) { el.hidden = true; placeHeroSlots(); return; }
     var who = t(ev.team === "usa" ? "ev.usa" : "ev.milan"), parts = [], meta = [];
     function short(d) { return new Date(d + "T12:00:00Z").toLocaleDateString(lang === "it" ? "it-IT" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }); }
