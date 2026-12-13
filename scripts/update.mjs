@@ -56,9 +56,10 @@ if (FD) {
   } catch (e) { console.warn("Serie A table skipped:", e.message); }
 
   try {
-    const up = await getJSON(`${base}/teams/${MILAN_ID}/matches?status=SCHEDULED,TIMED&limit=8`, h);
+    // no "limit" here: with it the API returned matches months ahead instead of the next ones
+    const up = await getJSON(`${base}/teams/${MILAN_ID}/matches?status=SCHEDULED,TIMED`, h);
     live.fd = live.fd || {};
-    live.fd.fixtures = up.matches.map((m) => ({
+    live.fd.fixtures = up.matches.sort((a, b) => Date.parse(a.utcDate) - Date.parse(b.utcDate)).slice(0, 8).map((m) => ({
       team: "milan", comp: compName(m), home: name(m.homeTeam), away: name(m.awayTeam), date: m.utcDate, venue: m.venue || "",
     }));
     const done = await getJSON(`${base}/teams/${MILAN_ID}/matches?status=FINISHED&limit=40`, h);
@@ -66,7 +67,10 @@ if (FD) {
       comp: m.competition?.name || "", home: name(m.homeTeam), away: name(m.awayTeam),
       score: `${m.score.fullTime.home}–${m.score.fullTime.away}`, date: m.utcDate.slice(0, 10), id: m.id,
     }));
-    console.log(`Milan Serie A fixtures: ${live.fd.fixtures.length}, results: ${live.fd.results.length}`);
+    // a Milan match being played right now: its goals already count in the scorers list, but it is not "finished" yet
+    const now = await getJSON(`${base}/teams/${MILAN_ID}/matches?status=IN_PLAY,PAUSED,LIVE`, h);
+    live.fd.playing = (now.matches || []).length > 0;
+    console.log(`Milan Serie A fixtures: ${live.fd.fixtures.length}, results: ${live.fd.results.length}${live.fd.playing ? " (match in progress)" : ""}`);
   } catch (e) { console.warn("Milan fixtures skipped:", e.message); }
 
   try {
@@ -355,7 +359,9 @@ if (!live.wiki?.at || manual || Date.now() - Date.parse(live.wiki.at) > WIKI_EVE
 
   // Pulisic's goals/assists per match: when the hourly Serie A totals go up, credit the latest finished match
   live.pulisicLog = live.pulisicLog || {};
-  if (F.stats) {
+  // while Milan are playing, wait: crediting now would give a goal from the live match to the previous one
+  if (F.stats && F.playing) console.log("Pulisic log: Milan match in progress — waiting until it is finished.");
+  if (F.stats && !F.playing) {
     const prev = live.pulisicPrev;
     if (prev) {
       const dg = F.stats.goals - prev.goals, da = F.stats.assists - prev.assists;

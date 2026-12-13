@@ -1621,11 +1621,7 @@
       "away": "Parma",
       "score": "1–0",
       "date": "2026-12-06",
-      "id": 558505,
-      "pulisic": {
-        "en": "Goal",
-        "it": "Gol"
-      }
+      "id": 558505
     },
     {
       "comp": "Serie A",
@@ -2257,7 +2253,7 @@
       "g": 1,
       "a": 0
     },
-    "2026-12-06": {
+    "2026-12-13": {
       "g": 1,
       "a": 0
     }
@@ -2376,32 +2372,11 @@
         "minutes": [],
         "count": 1,
         "season": "2026/27"
-      },
-      {
-        "date": "2026-12-06",
-        "comp": "Serie A",
-        "home": "AC Milan",
-        "away": "Parma",
-        "score": "1–0",
-        "minutes": [],
-        "count": 1,
-        "season": "2026/27"
       }
     ],
     "asOf": "2026-12-13"
   },
-  "events": [
-    {
-      "team": "milan",
-      "g": 1,
-      "a": 0,
-      "date": "2026-12-06",
-      "home": "AC Milan",
-      "away": "Parma",
-      "score": "1–0",
-      "at": "2026-12-13T21:01:08.797Z"
-    }
-  ],
+  "events": [],
   "autoGoals": [
     {
       "date": "2026-11-22",
@@ -2409,16 +2384,6 @@
       "home": "AC Milan",
       "away": "Frosinone",
       "score": "5–1",
-      "minutes": [],
-      "count": 1,
-      "season": "2026/27"
-    },
-    {
-      "date": "2026-12-06",
-      "comp": "Serie A",
-      "home": "AC Milan",
-      "away": "Parma",
-      "score": "1–0",
       "minutes": [],
       "count": 1,
       "season": "2026/27"
