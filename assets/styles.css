@@ -971,3 +971,15 @@ canvas.story-img { width: auto; touch-action: none; }
 @keyframes celPop { from { opacity: 0; transform: scale(.3) rotate(-8deg); } to { opacity: 1; transform: none; } }
 @keyframes celUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ach-cel, .cel-n, .cel-txt, .cel-story, .ach-ms { animation: none; } }
+
+/* fan-page numbers: latest 50 / all time */
+.kpi-scope { display: flex; justify-content: flex-end; gap: 0; margin: 2rem 0 -.1rem; }
+.kpi-scope[hidden] { display: none; }
+.kpi-scope + .kpis { margin-top: 0; }
+.kpi-scope button {
+  padding: .38rem .8rem; border: 2px solid var(--nero); background: transparent; color: var(--nero); cursor: pointer;
+  font: 700 .78rem/1 var(--text); letter-spacing: .02em;
+}
+.kpi-scope button:first-child { border-radius: 999px 0 0 999px; }
+.kpi-scope button:last-child { border-radius: 0 999px 999px 0; border-left: 0; }
+.kpi-scope button[aria-selected="true"] { background: var(--nero); color: #fff; }

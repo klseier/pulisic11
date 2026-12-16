@@ -860,9 +860,14 @@
     return list;
   }
 
+  var KPI_LATEST = 50, kpiScope = store("kpiScope") === "all" ? "all" : "50";
   function renderFanKpis() {
-    var f = D.fanPage, posts = fanPosts().filter(function (p) { return p.likes != null; });
-    var box = $("fanKpis");
+    var f = D.fanPage, all = fanPosts().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var scoped = kpiScope === "all" ? all : all.slice(0, KPI_LATEST);
+    var posts = scoped.filter(function (p) { return p.likes != null; });
+    var box = $("fanKpis"), sw = $("kpiScope");
+    sw.hidden = all.length <= KPI_LATEST;
+    sw.querySelectorAll("[data-scope]").forEach(function (x) { x.setAttribute("aria-selected", String(x.dataset.scope === kpiScope)); });
     if (!posts.length) { box.hidden = true; return; }
     box.hidden = false;
     var now = Date.now(), last30 = fanPosts().filter(function (p) { return now - new Date(p.date) < 30 * 864e5; }).length;
@@ -884,7 +889,7 @@
       [t("fan.kpiTop"), '<a href="' + esc(top.url) + '" target="_blank" rel="noopener">♥ ' + num(top.likes) + "</a>"],
     ];
     box.innerHTML = items.map(function (i) { return "<li><span>" + esc(i[0]) + "</span><strong>" + i[1] + "</strong></li>"; }).join("") +
-      '<li class="kpi-basis">' + esc(t(f.posts && posts.length >= f.posts ? "fan.kpiBasisAll" : "fan.kpiBasis", { n: posts.length })) + "</li>";
+      '<li class="kpi-basis">' + esc(t(kpiScope === "all" && f.posts && all.length >= f.posts ? "fan.kpiBasisAll" : "fan.kpiBasis", { n: scoped.length })) + "</li>";
   }
 
   function renderFanFeed() {
@@ -1225,6 +1230,9 @@
       document.querySelectorAll("[data-sort]").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
       renderFanFeed();
     });
+  });
+  document.querySelectorAll("[data-scope]").forEach(function (b) {
+    b.addEventListener("click", function () { kpiScope = b.dataset.scope; store("kpiScope", kpiScope); renderFanKpis(); });
   });
   $("feedMore").addEventListener("click", function () { feedShown += 12; renderFanFeed(); });
   document.addEventListener("click", function (e) {
