@@ -308,7 +308,11 @@ td.pts { font-weight: 700; }
   .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
-  .fan-head { grid-template-columns: 1fr; }
+  /* avatar and the follow button share the first row; name, counts and bio below */
+  .fan-head { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "av btn" "id id"; gap: 1.25rem 1.5rem; align-items: center; }
+  .fan-head .fan-avatar { grid-area: av; }
+  .fan-head .fan-id { grid-area: id; }
+  .fan-head .btn { grid-area: btn; grid-column: auto; justify-self: start; padding: .75rem 1.3rem; font-size: .95rem; white-space: nowrap; }
   .grid-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
