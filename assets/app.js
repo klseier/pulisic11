@@ -884,7 +884,7 @@
       [t("fan.kpiTop"), '<a href="' + esc(top.url) + '" target="_blank" rel="noopener">♥ ' + num(top.likes) + "</a>"],
     ];
     box.innerHTML = items.map(function (i) { return "<li><span>" + esc(i[0]) + "</span><strong>" + i[1] + "</strong></li>"; }).join("") +
-      '<li class="kpi-basis">' + esc(t("fan.kpiBasis", { n: posts.length })) + "</li>";
+      '<li class="kpi-basis">' + esc(t(f.posts && posts.length >= f.posts ? "fan.kpiBasisAll" : "fan.kpiBasis", { n: posts.length })) + "</li>";
   }
 
   function renderFanFeed() {

@@ -440,17 +440,36 @@ if (!live.wiki?.at || manual || Date.now() - Date.parse(live.wiki.at) > WIKI_EVE
 // with images, like and comment counts. The fan page is the main subject.
 const { IG_USER_ID, IG_ACCESS_TOKEN } = process.env;
 const PROFILES = [
-  { key: "fanPage", handle: process.env.FAN_HANDLE || "c.pulisic11", limit: 50 },
+  { key: "fanPage", handle: process.env.FAN_HANDLE || "c.pulisic11", limit: 50, all: true }, // every post, page by page
   { key: "athlete", handle: process.env.ATHLETE_HANDLE || "cmpulisic", limit: 12 },
 ];
 
-async function discover(handle, limit, withThumb) {
+async function discover(handle, limit, withThumb, after) {
   const mediaFields = ["caption", "media_type", "media_url", "permalink", "timestamp", "like_count", "comments_count"]
     .concat(withThumb ? ["thumbnail_url"] : []).join(",");
   const fields = `business_discovery.username(${handle}){name,biography,profile_picture_url,followers_count,follows_count,media_count,` +
-    `media.limit(${limit}){${mediaFields}}}`;
+    `media${after ? `.after(${after})` : ""}.limit(${limit}){${mediaFields}}}`;
   const url = `https://graph.facebook.com/v26.0/${IG_USER_ID}?fields=${encodeURIComponent(fields)}&access_token=${IG_ACCESS_TOKEN}`;
   return (await getJSON(url)).business_discovery;
+}
+
+// all posts: follow the "after" cursor until the account's whole media list is read
+// (a page that fails keeps what was read so far, so the site still gets the newest posts)
+async function discoverAll(handle, limit, withThumb) {
+  const bd = await discover(handle, limit, withThumb);
+  const data = (bd.media?.data || []).slice();
+  let after = bd.media?.paging?.next ? bd.media?.paging?.cursors?.after : null, pages = 1;
+  while (after && pages < 30 && data.length < (bd.media_count || Infinity)) {
+    try {
+      const more = await discover(handle, limit, withThumb, after);
+      const got = more.media?.data || [];
+      if (!got.length) break;
+      data.push(...got); pages++;
+      after = more.media?.paging?.next ? more.media?.paging?.cursors?.after : null;
+    } catch (e) { console.warn(`@${handle}: stopped after ${data.length} posts:`, e.message); break; }
+  }
+  bd.media = { data };
+  return bd;
 }
 
 /* Hourly like snapshots (data/snapshots.json, not loaded by the page).
@@ -471,10 +490,11 @@ function dailyBaseline(list, now) {
 
 let igFailed = false;
 if (IG_USER_ID && IG_ACCESS_TOKEN) {
-  for (const { key, handle, limit } of PROFILES) {
+  for (const { key, handle, limit, all } of PROFILES) {
     try {
       let bd;
-      try { bd = await discover(handle, limit, true); } catch { bd = await discover(handle, limit, false); }
+      const read = all ? discoverAll : discover;
+      try { bd = await read(handle, limit, true); } catch { bd = await read(handle, limit, false); }
       const media = bd.media?.data || [];
       const p = live[key] || {};
       const now = Date.now();
