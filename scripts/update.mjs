@@ -458,14 +458,16 @@ async function discover(handle, limit, withThumb, after) {
 async function discoverAll(handle, limit, withThumb) {
   const bd = await discover(handle, limit, withThumb);
   const data = (bd.media?.data || []).slice();
-  let after = bd.media?.paging?.next ? bd.media?.paging?.cursors?.after : null, pages = 1;
+  let after = bd.media?.paging?.cursors?.after || null, pages = 1;
+  if (!after) console.log(`@${handle}: no paging cursor in the reply (${JSON.stringify(bd.media?.paging || null).slice(0, 120)})`);
   while (after && pages < 30 && data.length < (bd.media_count || Infinity)) {
     try {
       const more = await discover(handle, limit, withThumb, after);
       const got = more.media?.data || [];
       if (!got.length) break;
       data.push(...got); pages++;
-      after = more.media?.paging?.next ? more.media?.paging?.cursors?.after : null;
+      const nx = more.media?.paging?.cursors?.after || null;
+      after = nx && nx !== after ? nx : null;
     } catch (e) { console.warn(`@${handle}: stopped after ${data.length} posts:`, e.message); break; }
   }
   bd.media = { data };
