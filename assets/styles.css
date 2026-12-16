@@ -983,3 +983,9 @@ canvas.story-img { width: auto; touch-action: none; }
 .kpi-scope button:first-child { border-radius: 999px 0 0 999px; }
 .kpi-scope button:last-child { border-radius: 0 999px 999px 0; border-left: 0; }
 .kpi-scope button[aria-selected="true"] { background: var(--nero); color: #fff; }
+
+/* phones: the four post sorts stay on one line */
+@media (max-width: 600px) {
+  .feed-bar .tabs { flex-wrap: nowrap; width: 100%; gap: .3rem; }
+  .feed-bar .tabs button { flex: 1 1 auto; min-width: 0; padding: .55rem .35rem; font-size: min(.8rem, 3.05vw); white-space: nowrap; letter-spacing: -.01em; }
+}
