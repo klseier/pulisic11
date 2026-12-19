@@ -95,6 +95,7 @@ window.SITE_DATA = {
   ],
 
   recentResults: [
+    { comp: "Serie A", home: "AC Milan", away: "Como", score: "1–1", date: "2026-12-19", pulisic: { en: "Goal (40') · 50th for Milan", it: "Gol (40') · 50° col Milan" } },
     { comp: "Serie A", home: "Napoli", away: "AC Milan", score: "1–1", date: "2026-12-13", pulisic: { en: "Goal (46')", it: "Gol (46')" } },
     { comp: "Europa League", home: "AC Milan", away: "Sunderland", score: "3–0", date: "2026-12-10" },
     { comp: "Europa League", home: "Olympiacos", away: "AC Milan", score: "2–4", date: "2026-11-26", pulisic: { en: "Goal (71') + assist", it: "Gol (71') + assist" } },
@@ -262,7 +263,7 @@ window.SITE_DATA = {
     partial: false,
     asOf: "2026-11-10",
     list: [
-      {"date": "2026-12-19", "comp": "Serie A", "home": "AC Milan", "away": "Como", "score": "", "minutes": ["40'"], "season": "2026/27"},
+      {"date": "2026-12-19", "comp": "Serie A", "home": "AC Milan", "away": "Como", "score": "1–1", "minutes": ["40'"], "season": "2026/27"},
       {"date": "2026-12-13", "comp": "Serie A", "home": "Napoli", "away": "AC Milan", "score": "1–1", "minutes": ["46'"], "season": "2026/27"},
       {"date": "2026-11-26", "comp": "Europa League", "home": "Olympiacos", "away": "AC Milan", "score": "2–4", "minutes": ["71'"], "season": "2026/27"},
       {"date": "2026-11-08", "comp": "Serie A", "home": "Genoa", "away": "AC Milan", "score": "1–2", "minutes": ["19'"], "season": "2026/27"},
@@ -321,7 +322,7 @@ window.SITE_DATA = {
     { team: "usa", g: 2, a: 0, total: 35, at: "2026-11-14T23:20:00Z" }, // brace vs Haiti, CONCACAF Nations League QF 1st leg
     { team: "milan", g: 1, a: 1, date: "2026-11-26", home: "Olympiacos", away: "AC Milan", score: "2–4", at: "2026-11-26T19:40:00Z" }, // Europa League MD5
     { team: "milan", g: 1, a: 0, date: "2026-12-13", home: "Napoli", away: "AC Milan", score: "1–1", at: "2026-12-13T19:52:00Z" }, // Serie A MD15
-    { team: "milan", g: 1, a: 0, date: "2026-12-19", home: "AC Milan", away: "Como", at: "2026-12-19T17:42:00Z" }, // Serie A MD16 — 50th Milan goal
+    { team: "milan", g: 1, a: 0, date: "2026-12-19", home: "AC Milan", away: "Como", score: "1–1", at: "2026-12-19T17:42:00Z" }, // Serie A MD16 — 50th Milan goal
   ],
 
   /* Goals and assists for Milan the hourly script can't see (it only follows Serie A): cups and Europe.
