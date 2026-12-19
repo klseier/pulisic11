@@ -223,6 +223,7 @@ window.SITE_DATA = {
     { d: "2026-07-06", t: "usa", en: "Christian’s World Cup ends in the round of 16: the USA lose 4–1 to Belgium in Seattle", it: "Il Mondiale di Christian finisce agli ottavi: gli USA perdono 4–1 col Belgio a Seattle" },
     { d: "2026-11-14", t: "usa", en: "Pulisic scores twice in a 6–0 win over Haiti: 35 goals, past Eric Wynalda into fourth on the USA’s all-time list", it: "Doppietta di Pulisic nel 6–0 ad Haiti: 35 gol, supera Eric Wynalda ed è quarto nella storia degli USA" },
     { d: "2026-11-17", t: "usa", en: "Pulisic’s overhead-kick goal against Haiti in Mauricio Pochettino’s last game as USA coach", it: "Gol in rovesciata di Pulisic contro Haiti nell'ultima partita di Mauricio Pochettino da ct degli USA" },
+    { d: "2026-12-19", t: "milan", en: "Pulisic reaches 50 goals for AC Milan, sliding in Tomori's cross past Como's keeper at San Siro", it: "Pulisic tocca quota 50 gol con il Milan: in scivolata sul cross di Tomori batte il portiere del Como a San Siro" },
     { d: "2026-11-26", t: "milan", en: "Milan come back from 2–0 down to win 4–2 at Olympiacos: Pulisic volleys in the winner and sets up the fourth", it: "Il Milan rimonta dallo 0–2 e vince 4–2 in casa dell'Olympiacos: Pulisic segna al volo il gol vittoria e serve l'assist del poker" },
   ],
 
@@ -261,6 +262,7 @@ window.SITE_DATA = {
     partial: false,
     asOf: "2026-11-10",
     list: [
+      {"date": "2026-12-19", "comp": "Serie A", "home": "AC Milan", "away": "Como", "score": "", "minutes": ["40'"], "season": "2026/27"},
       {"date": "2026-12-13", "comp": "Serie A", "home": "Napoli", "away": "AC Milan", "score": "1–1", "minutes": ["46'"], "season": "2026/27"},
       {"date": "2026-11-26", "comp": "Europa League", "home": "Olympiacos", "away": "AC Milan", "score": "2–4", "minutes": ["71'"], "season": "2026/27"},
       {"date": "2026-11-08", "comp": "Serie A", "home": "Genoa", "away": "AC Milan", "score": "1–2", "minutes": ["19'"], "season": "2026/27"},
@@ -319,11 +321,13 @@ window.SITE_DATA = {
     { team: "usa", g: 2, a: 0, total: 35, at: "2026-11-14T23:20:00Z" }, // brace vs Haiti, CONCACAF Nations League QF 1st leg
     { team: "milan", g: 1, a: 1, date: "2026-11-26", home: "Olympiacos", away: "AC Milan", score: "2–4", at: "2026-11-26T19:40:00Z" }, // Europa League MD5
     { team: "milan", g: 1, a: 0, date: "2026-12-13", home: "Napoli", away: "AC Milan", score: "1–1", at: "2026-12-13T19:52:00Z" }, // Serie A MD15
+    { team: "milan", g: 1, a: 0, date: "2026-12-19", home: "AC Milan", away: "Como", at: "2026-12-19T17:42:00Z" }, // Serie A MD16 — 50th Milan goal
   ],
 
   /* Goals and assists for Milan the hourly script can't see (it only follows Serie A): cups and Europe.
      Added to the Milan totals and the season line, like the automatic Serie A log. */
   manualLog: {
+    "2026-12-19": { g: 1, a: 0 }, // Milan–Como, Serie A: goal 40', his 50th for Milan
     "2026-12-13": { g: 1, a: 0 }, // Napoli 1–1 Milan, Serie A: goal 46' (the feed lists Serie A scorers only days later; it overrides this once it does)
     "2026-11-26": { g: 1, a: 1 }, // Olympiacos 2–4 Milan, Europa League: goal 71', assist for Moreira 90+5'
   },
