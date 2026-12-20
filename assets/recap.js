@@ -23,11 +23,12 @@
       assists: "Assists in 2026", assistsSub: "{n} goal contributions in the year",
       ms: "Goals for AC Milan", msK: "Milestone", msSub: "The 50th: {d} · {m}",
       wcK: "FIFA World Cup 2026", wcT: "The home World Cup",
-      momK: "Moments of 2026", momT: "The year in moments",
-      posts: "Posts in 2026", postsSub: "About {n} a week on @c.pulisic11",
-      likes: "Likes in 2026", likesSub: "{c} comments · {a} likes per post on average",
-      top: "Top post of 2026", topSub: "Posted {d}",
-      fans: "Followers", fansK: "Thank you", fansSub: "See you in 2027 ❤️🖤",
+      momK: "Moments of 2026", momT: "Unforgettable",
+      wcP: "An assist in the opener against Paraguay, the USA's first World Cup knockout win since 2002, and a run that ended in the round of 16 against Belgium.",
+      unb: "Defeats when he scored", unbK: "Lucky charm", wins: "wins", draws: "draws",
+      usaG: "Goals for the USA", usaK: "4th all-time",
+      posts: "Posts in 2026", likes: "Likes in 2026", top: "Top post of 2026",
+      fans: "Followers", fansK: "Thank you",
       milan: "AC Milan", usa: "USA"
     },
     it: {
@@ -40,11 +41,12 @@
       assists: "Assist nel 2026", assistsSub: "{n} partecipazioni a gol nell'anno",
       ms: "Gol con il Milan", msK: "Traguardo", msSub: "Il 50°: {d} · {m}",
       wcK: "Mondiale FIFA 2026", wcT: "Il Mondiale in casa",
-      momK: "I momenti del 2026", momT: "L'anno in momenti",
-      posts: "Post nel 2026", postsSub: "Circa {n} a settimana su @c.pulisic11",
-      likes: "Like nel 2026", likesSub: "{c} commenti · {a} like in media per post",
-      top: "Post top del 2026", topSub: "Pubblicato il {d}",
-      fans: "Follower", fansK: "Grazie", fansSub: "Ci vediamo nel 2027 ❤️🖤",
+      momK: "I momenti del 2026", momT: "Indimenticabili",
+      wcP: "Un assist all'esordio col Paraguay, la prima vittoria a eliminazione diretta degli USA dal 2002 e un cammino finito agli ottavi contro il Belgio.",
+      unb: "Sconfitte quando segna", unbK: "Portafortuna", wins: "vittorie", draws: "pareggi",
+      usaG: "Gol con gli USA", usaK: "4° di sempre",
+      posts: "Post nel 2026", likes: "Like nel 2026", top: "Post top del 2026",
+      fans: "Follower", fansK: "Grazie",
       milan: "Milan", usa: "USA"
     }
   };
@@ -68,12 +70,16 @@
     { d: "2026-07-06", en: "Out in the round of 16, 4–1 against Belgium in Seattle", it: "Fuori agli ottavi, 4–1 col Belgio a Seattle" }
   ];
   var MOMENTS = [
-    { d: "2026-05-31", en: "Goal and assist against Senegal: his first goal of the year", it: "Gol e assist al Senegal: il primo gol dell'anno" },
-    { d: "2026-10-31", en: "Scores after 4 minutes as Milan beat Inter 3–1", it: "Segna dopo 4 minuti nel 3–1 del Milan all'Inter" },
-    { d: "2026-11-14", en: "Brace against Haiti: fourth on the USA's all-time scoring list", it: "Doppietta ad Haiti: quarto marcatore di sempre degli USA" },
-    { d: "2026-11-17", en: "A bicycle-kick goal against Haiti", it: "Un gol in rovesciata contro Haiti" },
-    { d: "2026-11-26", en: "Volleys the winner in a 4–2 comeback at Olympiacos", it: "Gol vittoria al volo nella rimonta 4–2 sul campo dell'Olympiacos" }
+    { d: "2026-10-31", en: "Derby goal after 4 minutes, 3–1 v Inter", it: "Gol nel derby dopo 4', 3–1 all'Inter" },
+    { d: "2026-11-17", en: "Bicycle kick against Haiti", it: "Rovesciata contro Haiti" },
+    { d: "2026-11-26", en: "Comeback winner at Olympiacos", it: "Gol vittoria nella rimonta in Grecia" }
   ];
+  // matches in 2026 in which he scored, and how they ended for his team (W/D/L)
+  var SCORED_IN = [
+    ["2026-05-31", "W"], ["2026-09-20", "W"], ["2026-10-25", "W"], ["2026-10-31", "W"], ["2026-11-08", "W"], ["2026-11-14", "W"],
+    ["2026-11-17", "W"], ["2026-11-22", "W"], ["2026-11-26", "W"], ["2026-12-13", "D"], ["2026-12-19", "D"]
+  ];
+  var USA_TOTAL = 36;   // career goals for the USA after 17 Nov 2026
 
   /* ---------- numbers from the site's data ---------- */
   function milanLog() {
@@ -116,7 +122,10 @@
     });
     var today = new Date(), start = Date.UTC(+YEAR, 0, 1);
     var weeks = Math.max(1, Math.min(today.getTime(), Date.UTC(+YEAR + 1, 0, 1)) - start) / (7 * 864e5);
+    var rec = { W: 0, D: 0, L: 0 };
+    SCORED_IN.forEach(function (m) { rec[m[1]]++; });
     return {
+      rec: rec, usaTotal: USA_TOTAL + Math.max(0, ug - 4),
       mg: mg, ma: ma, ug: ug, ua: ua, g: mg + ug, a: ma + ua, fifty: fifty,
       posts: posts.length, likes: likes, comments: comments, top: top,
       perWeek: Math.round(posts.length / weeks * 10) / 10,
@@ -127,20 +136,20 @@
 
   /* ---------- the cards ---------- */
   function cards(S) {
-    var fiftyLine = S.fifty ? (S.fifty.home + " – " + S.fifty.away + (S.fifty.score ? " " + S.fifty.score : "") + " · " + (S.fifty.minutes || [""])[0]) : "AC Milan – Como";
+    var fiftyLine = S.fifty ? (S.fifty.home + " – " + S.fifty.away + " · " + (S.fifty.minutes || [""])[0]) : "AC Milan – Como";
     return [
       { id: "cover", kind: "cover" },
-      { id: "goals", kind: "stat", k: t("head"), n: num(S.g), l: t("goals"), sub: t("goalsSub", { d: day(S.asOf, true) }),
-        split: [{ n: S.mg, l: t("milan") }, { n: S.ug, l: t("usa") }] },
-      { id: "assists", kind: "stat", k: t("head"), n: num(S.a), l: t("assists"), sub: t("assistsSub", { n: S.g + S.a }),
-        split: [{ n: S.ma, l: t("milan") }, { n: S.ua, l: t("usa") }] },
-      { id: "fifty", kind: "stat", k: t("msK"), n: "50", l: t("ms"), sub: t("msSub", { d: day("2026-12-19"), m: fiftyLine }), gold: true },
-      { id: "worldcup", kind: "list", k: t("wcK"), title: t("wcT"), rows: WORLD_CUP, usa: true },
+      { id: "goals", kind: "stat", k: t("head"), n: num(S.g), l: t("goals"), split: [{ n: S.mg, l: t("milan") }, { n: S.ug, l: t("usa") }] },
+      { id: "assists", kind: "stat", k: t("head"), n: num(S.a), l: t("assists"), split: [{ n: S.ma, l: t("milan") }, { n: S.ua, l: t("usa") }] },
+      { id: "unbeaten", kind: "stat", k: t("unbK"), n: String(S.rec.L), l: t("unb"), split: [{ n: S.rec.W, l: t("wins") }, { n: S.rec.D, l: t("draws") }] },
+      { id: "fifty", kind: "stat", k: t("msK"), n: "50", l: t("ms"), sub: day("2026-12-19") + " · " + fiftyLine, gold: true },
+      { id: "usa", kind: "stat", k: t("usaK"), n: String(S.usaTotal), l: t("usaG"), usa: true },
+      { id: "worldcup", kind: "para", k: t("wcK"), title: t("wcT"), text: t("wcP"), usa: true },
       { id: "moments", kind: "list", k: t("momK"), title: t("momT"), rows: MOMENTS },
-      { id: "posts", kind: "stat", k: "@c.pulisic11", n: num(S.posts), l: t("posts"), sub: t("postsSub", { n: num(S.perWeek) }) },
-      { id: "likes", kind: "stat", k: "@c.pulisic11", n: num(S.likes), l: t("likes"), sub: t("likesSub", { c: num(S.comments), a: num(S.avg) }), heart: true },
-      { id: "top", kind: "stat", k: "@c.pulisic11", n: S.top ? num(S.top.likes) : "—", l: t("top"), sub: S.top ? t("topSub", { d: day(S.top.date, true) }) : "", heart: true },
-      { id: "fans", kind: "stat", k: t("fansK"), n: num(S.followers), l: t("fans"), sub: t("fansSub") }
+      { id: "posts", kind: "stat", k: "@c.pulisic11", n: num(S.posts), l: t("posts") },
+      { id: "likes", kind: "stat", k: "@c.pulisic11", n: num(S.likes), l: t("likes"), heart: true },
+      { id: "top", kind: "stat", k: S.top ? day(S.top.date, true) : "@c.pulisic11", n: S.top ? num(S.top.likes) : "—", l: t("top"), heart: true },
+      { id: "fans", kind: "stat", k: t("fansK"), n: num(S.followers), l: t("fans") }
     ];
   }
 
@@ -202,8 +211,6 @@
     c.fillStyle = "#FFFFFF"; c.fillRect(PAD + 16, 78, 10, 40);
     c.font = "700 32px " + TEXT; c.fillStyle = "#FFFFFF"; spaced(c, 5);
     c.textBaseline = "middle"; c.fillText(t("head").toUpperCase(), PAD + 46, 99);
-    c.textAlign = "right"; c.fillStyle = "rgba(255,255,255,.75)";
-    c.fillText((i + 1) + "/" + total, W - PAD, 99);
     c.textAlign = "left"; c.textBaseline = "alphabetic"; spaced(c, 0);
   }
   function footer(c) {
@@ -227,18 +234,18 @@
     c.font = "900 84px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(t("coverL").toUpperCase(), PAD, base + 60);
   }
   function drawStat(c, card) {
-    var bottom = H - 150, y = bottom;
+    var bottom = H - 140, y = bottom;
     // from the bottom up: sub line, split row, label, number, kicker
     var sub = card.sub || "", lines = [];
     c.font = "400 34px " + TEXT;
     if (sub) { lines = wrap(c, sub, W - 2 * PAD).slice(0, 2); y -= (lines.length - 1) * 46; }
     var subY = y;
-    if (card.split) y -= 120;
+    if (card.split) y -= 104;
     var labelY = y - (sub ? 64 : 10) - (card.split ? 0 : 0);
-    var ls = fitSize(c, card.l.toUpperCase(), function (s) { return "900 " + s + "px " + DISPLAY; }, 96, 50, W - 2 * PAD);
-    var numSize = fitSize(c, (card.heart ? "♥ " : "") + card.n, function (s) { return "900 " + s + "px " + DISPLAY; }, 330, 140, W - 2 * PAD);
+    var ls = fitSize(c, card.l.toUpperCase(), function (s) { return "900 " + s + "px " + DISPLAY; }, 84, 46, W - 2 * PAD);
+    var numSize = fitSize(c, (card.heart ? "♥ " : "") + card.n, function (s) { return "900 " + s + "px " + DISPLAY; }, 270, 120, W - 2 * PAD);
     var numY = labelY - ls - 22 - (/[,.]/.test(card.n) ? numSize * 0.13 : 0);   // room for comma tails
-    kicker(c, card.k || "", numY - numSize * 0.78 - 34, card.gold ? GOLD : PINK);
+    kicker(c, card.k || "", numY - numSize * 0.78 - 30, card.gold ? GOLD : card.usa ? "#8FB4FF" : PINK);
     // number
     c.font = "900 " + numSize + "px " + DISPLAY;
     var x = PAD;
@@ -254,9 +261,9 @@
     c.font = "900 " + ls + "px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(card.l.toUpperCase(), PAD, labelY);
     // split: two figures side by side with a thin divider
     if (card.split) {
-      var sy = labelY + 104, sx = PAD;
+      var sy = labelY + 96, sx = PAD;
       card.split.forEach(function (s, i) {
-        c.font = "900 78px " + DISPLAY; c.fillStyle = i ? "#FFFFFF" : PINK;
+        c.font = "900 70px " + DISPLAY; c.fillStyle = i ? "#FFFFFF" : PINK;
         c.fillText(String(s.n), sx, sy);
         var nw = c.measureText(String(s.n)).width;
         c.font = "700 30px " + TEXT; c.fillStyle = "rgba(255,255,255,.8)"; spaced(c, 3);
@@ -272,30 +279,40 @@
     }
   }
   function drawList(c, card) {
-    var rows = card.rows, w = W - 2 * PAD, size = 34, gap = 22, blocks = [];
-    c.font = "400 " + size + "px " + TEXT;
-    rows.forEach(function (r) { blocks.push(wrap(c, r[lang] || r.en, w - 150)); });
-    var hRows = blocks.reduce(function (s, b) { return s + b.length * 44 + gap; }, 0);
-    var y = H - 150 - hRows + 44;
-    var ts = fitSize(c, card.title.toUpperCase(), function (s) { return "900 " + s + "px " + DISPLAY; }, 110, 60, w);
-    c.font = "900 " + ts + "px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(card.title.toUpperCase(), PAD, y - 56);
-    kicker(c, card.k, y - 56 - ts - 6, card.usa ? "#8FB4FF" : PINK);
-    blocks.forEach(function (lines, i) {
-      c.font = "700 30px " + TEXT; c.fillStyle = card.usa ? "#8FB4FF" : PINK; spaced(c, 2);
-      c.fillText(day(rows[i].d).toUpperCase(), PAD, y); spaced(c, 0);
-      c.font = "400 " + size + "px " + TEXT; c.fillStyle = "#FFFFFF";
-      lines.forEach(function (ln, j) { c.fillText(ln, PAD + 150, y + j * 44); });
-      y += lines.length * 44 + gap;
+    var rows = card.rows, w = W - 2 * PAD, rowH = 74;
+    var y = H - 150 - (rows.length - 1) * rowH;
+    var ts = fitSize(c, card.title.toUpperCase(), function (s) { return "900 " + s + "px " + DISPLAY; }, 100, 56, w);
+    c.font = "900 " + ts + "px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(card.title.toUpperCase(), PAD, y - 70);
+    kicker(c, card.k, y - 70 - ts * 0.8 - 26);
+    rows.forEach(function (r, i) {
+      var ry = y + i * rowH;
+      c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(PAD, ry - 52, w, 1.5);
+      c.font = "900 44px " + DISPLAY; c.fillStyle = PINK;
+      c.fillText(day(r.d).toUpperCase(), PAD, ry);
+      var tx = PAD + 170, size = fitSize(c, r[lang] || r.en, function (s) { return "600 " + s + "px " + TEXT; }, 38, 26, w - 170);
+      c.font = "600 " + size + "px " + TEXT; c.fillStyle = "#FFFFFF"; c.fillText(r[lang] || r.en, tx, ry - 4);
     });
+  }
+  function drawPara(c, card) {
+    var w = W - 2 * PAD;
+    c.font = "400 40px " + TEXT;
+    var lines = wrap(c, card.text, w), lh = 56;
+    var y = H - 150 - (lines.length - 1) * lh;
+    var ts = fitSize(c, card.title.toUpperCase(), function (s) { return "900 " + s + "px " + DISPLAY; }, 100, 56, w);
+    c.font = "900 " + ts + "px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(card.title.toUpperCase(), PAD, y - 66);
+    kicker(c, card.k, y - 66 - ts * 0.8 - 26, card.usa ? "#8FB4FF" : PINK);
+    c.font = "400 40px " + TEXT; c.fillStyle = "rgba(255,255,255,.9)";
+    lines.forEach(function (ln, i) { c.fillText(ln, PAD, y + i * lh); });
   }
   function draw(cv, card, i, total, photo) {
     var c = cv.getContext("2d");
     cv.width = W; cv.height = H;
     background(c, card, photo);
-    fade(c, card.kind === "list" ? 0.22 : card.kind === "cover" ? 0.4 : 0.36);
+    fade(c, card.kind === "cover" ? 0.5 : card.kind === "stat" ? 0.52 : 0.46);
     header(c, card, i, total);
     if (card.kind === "cover") drawCover(c);
     else if (card.kind === "list") drawList(c, card);
+    else if (card.kind === "para") drawPara(c, card);
     else drawStat(c, card);
     footer(c);
     return cv;
