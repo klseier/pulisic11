@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Pulisic 2026 · carousel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C0182F'/%3E%3Ctext x='16' y='23' font-family='Arial Black,Arial' font-weight='900' font-size='17' text-anchor='middle' fill='%23fff'%3E11%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root { --rosso: #C0182F; --nero: #231F20; --paper: #FCFCFB; --rule: #DAD7D3; --muted: #5E5956;
+      --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif; --text: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--nero); font: 400 1rem/1.5 var(--text); }
+    header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 1rem; padding: .8rem clamp(1rem, 4vw, 2.5rem);
+      background: rgba(252,252,251,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+    .brand { font: 900 1.7rem/1 var(--display); color: var(--nero); text-decoration: none; }
+    .brand span { color: var(--rosso); }
+    .langs { margin-left: auto; display: flex; border: 2px solid var(--nero); border-radius: 999px; overflow: hidden; }
+    .langs button { border: 0; background: none; padding: .35rem .8rem; font: 700 .85rem/1 var(--text); cursor: pointer; color: var(--nero); }
+    .langs button[aria-pressed="true"] { background: var(--nero); color: #fff; }
+    main { padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 4rem; max-width: 1200px; margin: 0 auto; }
+    h1 { font: 900 clamp(2.4rem, 7vw, 4rem)/.95 var(--display); text-transform: uppercase; margin: .3rem 0 .6rem; }
+    #intro { color: var(--muted); max-width: 60ch; margin: 0 0 1.2rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.6rem; }
+    .b { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .7rem 1.1rem; border-radius: 999px; border: 2px solid var(--nero);
+      background: transparent; color: var(--nero); font: 700 .9rem/1 var(--text); cursor: pointer; text-decoration: none; white-space: nowrap; }
+    .b.primary { background: var(--rosso); border-color: var(--rosso); color: #fff; }
+    .b.quiet { border-color: var(--rule); color: var(--muted); }
+    .b[hidden] { display: none; }
+    #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 1rem; }
+    @media (max-width: 520px) { #grid { grid-template-columns: 1fr 1fr; gap: .6rem; } }
+    .tile { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 6px 20px -10px rgba(0,0,0,.5); transition: transform .15s ease; }
+    .tile:hover { transform: translateY(-2px); }
+    .tile canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; }
+    .tag { position: absolute; left: .5rem; bottom: .5rem; padding: .2rem .5rem; border-radius: 999px; background: rgba(255,255,255,.88);
+      font: 700 .7rem/1.2 var(--text); color: var(--nero); }
+    .tag.has { background: #1F7A4D; color: #fff; }
+    .ed-open, .ed-open body { overflow: hidden; }
+    .ed { position: fixed; inset: 0; z-index: 10; background: rgba(15,12,13,.82); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .ed-box { width: min(100%, 560px); max-height: 100%; display: flex; flex-direction: column; gap: .7rem; }
+    .ed-top { display: flex; justify-content: space-between; align-items: center; color: #fff; font: 700 .9rem/1 var(--text); }
+    .ed-x { border: 0; background: rgba(255,255,255,.14); color: #fff; width: 2.2rem; height: 2.2rem; border-radius: 50%; font-size: 1rem; cursor: pointer; }
+    .ed-stage { position: relative; min-height: 0; }
+    .ed-stage canvas { display: block; width: 100%; height: auto; max-height: calc(100dvh - 10rem); object-fit: contain; aspect-ratio: 4 / 5;
+      border-radius: 10px; touch-action: none; background: #141112; margin: 0 auto; }
+    .ed-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 0;
+      background: rgba(255,255,255,.88); color: var(--nero); font: 700 1.5rem/1 var(--text); cursor: pointer; }
+    .ed-nav.prev { left: -.6rem; } .ed-nav.next { right: -.6rem; }
+    .ed-nav:disabled { opacity: 0; pointer-events: none; }
+    @media (min-width: 700px) { .ed-nav.prev { left: -3.2rem; } .ed-nav.next { right: -3.2rem; } }
+    .ed-bar { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+    .ed-bar .b { border-color: #fff; color: #fff; }
+    .ed-bar .b.primary { border-color: var(--rosso); }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./" aria-label="Christian Pulisic">CP<span>11</span></a>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="it" aria-pressed="false">IT</button>
+    </div>
+  </header>
+  <main>
+    <h1 id="title">Pulisic 2026 · carousel</h1>
+    <p id="intro"></p>
+    <div class="actions">
+      <button type="button" class="b primary" id="all">Download all</button>
+      <button type="button" class="b" id="shareAll" hidden>Share all</button>
+      <button type="button" class="b quiet" id="clear">Remove all photos</button>
+    </div>
+    <div id="grid"></div>
+  </main>
+  <script src="assets/data.js"></script>
+  <script src="assets/recap.js"></script>
+</body>
+</html>
