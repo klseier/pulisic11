@@ -21,12 +21,12 @@
       coverK: "Christian Pulisic", coverL: "The year in numbers",
       goals: "Goals in 2026", goalsSub: "All competitions · as of {d}",
       assists: "Assists in 2026", assistsSub: "{n} goal contributions in the year",
-      ms: "Goals for AC Milan", msK: "Milestone", msSub: "The 50th: {d} · {m}",
+      ms: "Goal for AC Milan", msK: "Milestone", ord: "th", msSub: "The 50th: {d} · {m}",
       wcK: "FIFA World Cup 2026", wcT: "The home World Cup",
       momK: "Moments of 2026", momT: "Unforgettable",
       wcP: "An assist in the opener against Paraguay, the USA's first World Cup knockout win since 2002, and a run that ended in the round of 16 against Belgium.",
       unb: "Defeats when he scored", unbK: "Lucky charm", wins: "wins", draws: "draws",
-      usaG: "Goals for the USA", usaK: "4th all-time",
+      usaG: "Goal for the USA", usaK: "4th all-time",
       mins: "Minutes on the pitch", minsK: "Club and country", matches: "matches",
       mvp: "Player of the Match", mvpK: "Serie A awards", fansMvp: "MVP · Milan fans' vote",
       posts: "Posts in 2026", likes: "Likes in 2026", top: "Top post of 2026",
@@ -41,7 +41,7 @@
       coverK: "Christian Pulisic", coverL: "Un anno in numeri",
       goals: "Gol nel 2026", goalsSub: "Tutte le competizioni · al {d}",
       assists: "Assist nel 2026", assistsSub: "{n} partecipazioni a gol nell'anno",
-      ms: "Gol con il Milan", msK: "Traguardo", msSub: "Il 50°: {d} · {m}",
+      ms: "Gol con il Milan", msK: "Traguardo", ord: "°", msSub: "Il 50°: {d} · {m}",
       wcK: "Mondiale FIFA 2026", wcT: "Il Mondiale in casa",
       momK: "I momenti del 2026", momT: "Indimenticabili",
       wcP: "Un assist all'esordio col Paraguay, la prima vittoria a eliminazione diretta degli USA dal 2002 e un cammino finito agli ottavi contro il Belgio.",
@@ -135,7 +135,7 @@
     var rec = { W: 0, D: 0, L: 0 };
     SCORED_IN.forEach(function (m) { rec[m[1]]++; });
     return {
-      rec: rec, usaTotal: USA_TOTAL + Math.max(0, ug - 4),
+      rec: rec, usaTotal: USA_TOTAL + Math.max(0, ug - 4), usaLast: "2026-11-17",
       mg: mg, ma: ma, ug: ug, ua: ua, g: mg + ug, a: ma + ua, fifty: fifty,
       posts: posts.length, likes: likes, comments: comments, top: top,
       perWeek: Math.round(posts.length / weeks * 10) / 10,
@@ -154,8 +154,8 @@
       { id: "unbeaten", kind: "stat", k: t("unbK"), n: String(S.rec.L), l: t("unb"), split: [{ n: S.rec.W, l: t("wins") }, { n: S.rec.D, l: t("draws") }] },
       { id: "minutes", kind: "stat", k: t("minsK"), n: num(MINUTES), l: t("mins"), split: [{ n: MATCHES, l: t("matches") }] },
       { id: "mvp", kind: "stat", k: t("mvpK"), n: String(POTM), l: t("mvp"), gold: true, split: [{ n: MVP, l: t("fansMvp") }] },
-      { id: "fifty", kind: "stat", k: t("msK"), n: "50", l: t("ms"), sub: day("2026-12-19") + " · " + fiftyLine, gold: true },
-      { id: "usa", kind: "stat", k: t("usaK"), n: String(S.usaTotal), l: t("usaG"), usa: true },
+      { id: "fifty", kind: "stat", k: t("msK"), n: "50", sup: t("ord"), l: t("ms"), sub: day("2026-12-19") + " · " + fiftyLine, gold: true },
+      { id: "usa", kind: "stat", k: t("usaK"), n: String(S.usaTotal), sup: t("ord"), l: t("usaG"), sub: day(S.usaLast) + " · USA – Haiti", usa: true },
       { id: "worldcup", kind: "para", k: t("wcK"), title: t("wcT"), text: t("wcP"), usa: true },
       { id: "moments", kind: "list", k: t("momK"), title: t("momT"), rows: MOMENTS },
       { id: "posts", kind: "stat", k: "@c.pulisic11", n: num(S.posts), l: t("posts") },
@@ -236,85 +236,85 @@
     c.fillText(txt.toUpperCase(), PAD, y); spaced(c, 0);
   }
 
+  // every stat card starts at the same height: kicker, number, label, then the extras below
+  var TOP = 840, CAP = 0.74;
   function drawCover(c) {
-    var base = H - 250;
-    var big = fitSize(c, YEAR, function (s) { return "900 " + s + "px " + DISPLAY; }, 420, 200, W - 2 * PAD);
-    kicker(c, t("coverK"), base - 40 - big * 0.78 - 34);
+    var big = fitSize(c, YEAR, function (s) { return "900 " + s + "px " + DISPLAY; }, 330, 200, W - 2 * PAD);
+    kicker(c, t("coverK"), TOP);
+    var by = TOP + 26 + big * CAP;
     c.font = "900 " + big + "px " + DISPLAY;
-    c.fillStyle = RED; c.fillText(YEAR, PAD + 10, base - 40 + 10);
-    c.fillStyle = "#FFFFFF"; c.fillText(YEAR, PAD, base - 40);
-    c.font = "900 84px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(t("coverL").toUpperCase(), PAD, base + 60);
+    c.fillStyle = RED; c.fillText(YEAR, PAD + 9, by + 9);
+    c.fillStyle = "#FFFFFF"; c.fillText(YEAR, PAD, by);
+    c.font = "900 80px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(t("coverL").toUpperCase(), PAD, by + 20 + 66);
   }
   function drawStat(c, card) {
-    var bottom = H - 140, y = bottom;
-    // from the bottom up: sub line, split row, label, number, kicker
-    var sub = card.sub || "", lines = [];
-    c.font = "400 34px " + TEXT;
-    if (sub) { lines = wrap(c, sub, W - 2 * PAD).slice(0, 2); y -= (lines.length - 1) * 46; }
-    var subY = y;
-    if (card.split) y -= 104;
-    var labelY = y - (sub ? 64 : 10) - (card.split ? 0 : 0);
-    var ls = fitSize(c, card.l.toUpperCase(), function (s) { return "900 " + s + "px " + DISPLAY; }, 84, 46, W - 2 * PAD);
-    var numSize = fitSize(c, (card.heart ? "♥ " : "") + card.n, function (s) { return "900 " + s + "px " + DISPLAY; }, 270, 120, W - 2 * PAD);
-    var numY = labelY - ls - 22 - (/[,.]/.test(card.n) ? numSize * 0.13 : 0);   // room for comma tails
-    kicker(c, card.k || "", numY - numSize * 0.78 - 30, card.gold ? GOLD : card.usa ? "#8FB4FF" : PINK);
+    var w = W - 2 * PAD;
+    var ls = fitSize(c, card.l.toUpperCase(), function (s) { return "900 " + s + "px " + DISPLAY; }, 80, 46, w);
+    var numSize = fitSize(c, (card.heart ? "♥ " : "") + card.n + (card.sup ? "  " : ""), function (s) { return "900 " + s + "px " + DISPLAY; }, 220, 110, w);
+    kicker(c, card.k || "", TOP, card.gold ? GOLD : card.usa ? "#8FB4FF" : PINK);
+    var numY = TOP + 26 + numSize * CAP;
     // number
     c.font = "900 " + numSize + "px " + DISPLAY;
     var x = PAD;
-    if (card.heart) {
-      c.fillStyle = PINK; c.fillText("♥", x, numY);
-      x += c.measureText("♥ ").width;
-    }
-    c.fillStyle = RED; c.fillText(card.n, x + 9, numY + 9);
+    if (card.heart) { c.fillStyle = PINK; c.fillText("♥", x, numY); x += c.measureText("♥ ").width; }
+    c.fillStyle = RED; c.fillText(card.n, x + 8, numY + 8);
     c.save();
     if (card.gold) { c.shadowColor = "rgba(255,209,102,.5)"; c.shadowBlur = 40; }
-    c.fillStyle = "#FFFFFF"; c.fillText(card.n, x, numY); c.restore();
-    // label
-    c.font = "900 " + ls + "px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(card.l.toUpperCase(), PAD, labelY);
-    // split: two figures side by side with a thin divider
-    if (card.split) {
-      var sy = labelY + 96, sx = PAD;
-      card.split.forEach(function (s, i) {
-        c.font = "900 70px " + DISPLAY; c.fillStyle = i ? "#FFFFFF" : PINK;
-        c.fillText(String(s.n), sx, sy);
-        var nw = c.measureText(String(s.n)).width;
-        c.font = "700 30px " + TEXT; c.fillStyle = "rgba(255,255,255,.8)"; spaced(c, 3);
-        c.fillText(s.l.toUpperCase(), sx + nw + 16, sy - 6); spaced(c, 0);
-        var lw = c.measureText(s.l.toUpperCase()).width + s.l.length * 3;
-        sx += nw + 16 + lw + 44;
-        if (i === 0 && card.split.length > 1) { c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(sx - 24, sy - 56, 2, 60); }
-      });
+    c.fillStyle = "#FFFFFF"; c.fillText(card.n, x, numY);
+    if (card.sup) {   // ordinal: 50th / 50°
+      var nw = c.measureText(card.n).width, ss = Math.round(numSize * 0.34);
+      c.font = "900 " + ss + "px " + DISPLAY; c.fillStyle = RED;
+      c.fillText(card.sup, x + nw + 12 + 4, numY - numSize * CAP + ss * 0.78 + 4);
+      c.fillStyle = "#FFFFFF"; c.fillText(card.sup, x + nw + 12, numY - numSize * CAP + ss * 0.78);
     }
-    if (lines.length) {
+    c.restore();
+    // label
+    var labelY = numY + (/[,.]/.test(card.n) ? numSize * 0.12 : 0) + 18 + ls * 0.8;
+    c.font = "900 " + ls + "px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(card.l.toUpperCase(), PAD, labelY);
+    var y = labelY;
+    // split: figures side by side with a thin divider
+    if (card.split) {
+      var sy = labelY + 88, sx = PAD;
+      card.split.forEach(function (s, i) {
+        c.font = "900 66px " + DISPLAY; c.fillStyle = i ? "#FFFFFF" : PINK;
+        c.fillText(String(s.n), sx, sy);
+        var nw2 = c.measureText(String(s.n)).width;
+        c.font = "700 29px " + TEXT; c.fillStyle = "rgba(255,255,255,.8)"; spaced(c, 3);
+        c.fillText(s.l.toUpperCase(), sx + nw2 + 16, sy - 6); spaced(c, 0);
+        var lw = c.measureText(s.l.toUpperCase()).width + s.l.length * 3;
+        sx += nw2 + 16 + lw + 44;
+        if (i === 0 && card.split.length > 1) { c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(sx - 24, sy - 54, 2, 58); }
+      });
+      y = sy;
+    }
+    if (card.sub) {
       c.font = "400 34px " + TEXT; c.fillStyle = "rgba(255,255,255,.8)";
-      lines.forEach(function (ln, i) { c.fillText(ln, PAD, subY + i * 46); });
+      c.fillText(card.sub, PAD, y + 58);
     }
   }
   function drawList(c, card) {
     var rows = card.rows, w = W - 2 * PAD, rowH = 74;
-    var y = H - 150 - (rows.length - 1) * rowH;
     var ts = fitSize(c, card.title.toUpperCase(), function (s) { return "900 " + s + "px " + DISPLAY; }, 100, 56, w);
-    c.font = "900 " + ts + "px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(card.title.toUpperCase(), PAD, y - 70);
-    kicker(c, card.k, y - 70 - ts * 0.8 - 26);
+    kicker(c, card.k, TOP);
+    var ty = TOP + 26 + ts * CAP;
+    c.font = "900 " + ts + "px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(card.title.toUpperCase(), PAD, ty);
     rows.forEach(function (r, i) {
-      var ry = y + i * rowH;
+      var ry = ty + 92 + i * rowH;
       c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(PAD, ry - 52, w, 1.5);
       c.font = "900 44px " + DISPLAY; c.fillStyle = PINK;
       c.fillText(day(r.d).toUpperCase(), PAD, ry);
-      var tx = PAD + 170, size = fitSize(c, r[lang] || r.en, function (s) { return "600 " + s + "px " + TEXT; }, 38, 26, w - 170);
-      c.font = "600 " + size + "px " + TEXT; c.fillStyle = "#FFFFFF"; c.fillText(r[lang] || r.en, tx, ry - 4);
+      var size = fitSize(c, r[lang] || r.en, function (s) { return "600 " + s + "px " + TEXT; }, 38, 26, w - 170);
+      c.font = "600 " + size + "px " + TEXT; c.fillStyle = "#FFFFFF"; c.fillText(r[lang] || r.en, PAD + 170, ry - 4);
     });
   }
   function drawPara(c, card) {
     var w = W - 2 * PAD;
-    c.font = "400 40px " + TEXT;
-    var lines = wrap(c, card.text, w), lh = 56;
-    var y = H - 150 - (lines.length - 1) * lh;
     var ts = fitSize(c, card.title.toUpperCase(), function (s) { return "900 " + s + "px " + DISPLAY; }, 100, 56, w);
-    c.font = "900 " + ts + "px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(card.title.toUpperCase(), PAD, y - 66);
-    kicker(c, card.k, y - 66 - ts * 0.8 - 26, card.usa ? "#8FB4FF" : PINK);
+    kicker(c, card.k, TOP, card.usa ? "#8FB4FF" : PINK);
+    var ty = TOP + 26 + ts * CAP;
+    c.font = "900 " + ts + "px " + DISPLAY; c.fillStyle = "#FFFFFF"; c.fillText(card.title.toUpperCase(), PAD, ty);
     c.font = "400 40px " + TEXT; c.fillStyle = "rgba(255,255,255,.9)";
-    lines.forEach(function (ln, i) { c.fillText(ln, PAD, y + i * lh); });
+    wrap(c, card.text, w).forEach(function (ln, i) { c.fillText(ln, PAD, ty + 70 + i * 56); });
   }
   function draw(cv, card, i, total, photo) {
     var c = cv.getContext("2d");
