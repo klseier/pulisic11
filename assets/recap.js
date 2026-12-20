@@ -27,6 +27,8 @@
       wcP: "An assist in the opener against Paraguay, the USA's first World Cup knockout win since 2002, and a run that ended in the round of 16 against Belgium.",
       unb: "Defeats when he scored", unbK: "Lucky charm", wins: "wins", draws: "draws",
       usaG: "Goals for the USA", usaK: "4th all-time",
+      mins: "Minutes on the pitch", minsK: "Club and country", matches: "matches",
+      mvp: "MVP awards", mvpK: "Voted by Milan fans",
       posts: "Posts in 2026", likes: "Likes in 2026", top: "Top post of 2026",
       fans: "Followers", fansK: "Thank you",
       milan: "AC Milan", usa: "USA"
@@ -45,6 +47,8 @@
       wcP: "Un assist all'esordio col Paraguay, la prima vittoria a eliminazione diretta degli USA dal 2002 e un cammino finito agli ottavi contro il Belgio.",
       unb: "Sconfitte quando segna", unbK: "Portafortuna", wins: "vittorie", draws: "pareggi",
       usaG: "Gol con gli USA", usaK: "4° di sempre",
+      mins: "Minuti in campo", minsK: "Club e nazionale", matches: "partite",
+      mvp: "Premi MVP", mvpK: "Votati dai tifosi del Milan",
       posts: "Post nel 2026", likes: "Like nel 2026", top: "Post top del 2026",
       fans: "Follower", fansK: "Grazie",
       milan: "Milan", usa: "USA"
@@ -79,7 +83,12 @@
     ["2026-05-31", "W"], ["2026-09-20", "W"], ["2026-10-25", "W"], ["2026-10-31", "W"], ["2026-11-08", "W"], ["2026-11-14", "W"],
     ["2026-11-17", "W"], ["2026-11-22", "W"], ["2026-11-26", "W"], ["2026-12-13", "D"], ["2026-12-19", "D"]
   ];
-  var USA_TOTAL = 36;   // career goals for the USA after 17 Nov 2026
+  var USA_TOTAL = 36;
+  // minutes and matches in 2026, all competitions (Milan: Serie A Jan–May 1,016 in 19 · Serie A Aug–Dec 982 in 13 ·
+  // Europa League 189 in 5; USA: friendlies 71+45+45+62, World Cup 224 in 4, Nations League 81+65)
+  var MINUTES = 2780, MATCHES = 47;
+  // AC Milan fans' MVP vote won in 2026: Genoa (8 Jan), Lecce (20 Sep), Genoa (8 Nov), Frosinone (22 Nov), Napoli (13 Dec), Como (19 Dec)
+  var MVP = 6;   // career goals for the USA after 17 Nov 2026
 
   /* ---------- numbers from the site's data ---------- */
   function milanLog() {
@@ -142,6 +151,8 @@
       { id: "goals", kind: "stat", k: t("head"), n: num(S.g), l: t("goals"), split: [{ n: S.mg, l: t("milan") }, { n: S.ug, l: t("usa") }] },
       { id: "assists", kind: "stat", k: t("head"), n: num(S.a), l: t("assists"), split: [{ n: S.ma, l: t("milan") }, { n: S.ua, l: t("usa") }] },
       { id: "unbeaten", kind: "stat", k: t("unbK"), n: String(S.rec.L), l: t("unb"), split: [{ n: S.rec.W, l: t("wins") }, { n: S.rec.D, l: t("draws") }] },
+      { id: "minutes", kind: "stat", k: t("minsK"), n: num(MINUTES), l: t("mins"), split: [{ n: MATCHES, l: t("matches") }] },
+      { id: "mvp", kind: "stat", k: t("mvpK"), n: String(MVP), l: t("mvp"), gold: true },
       { id: "fifty", kind: "stat", k: t("msK"), n: "50", l: t("ms"), sub: day("2026-12-19") + " · " + fiftyLine, gold: true },
       { id: "usa", kind: "stat", k: t("usaK"), n: String(S.usaTotal), l: t("usaG"), usa: true },
       { id: "worldcup", kind: "para", k: t("wcK"), title: t("wcT"), text: t("wcP"), usa: true },
@@ -270,7 +281,7 @@
         c.fillText(s.l.toUpperCase(), sx + nw + 16, sy - 6); spaced(c, 0);
         var lw = c.measureText(s.l.toUpperCase()).width + s.l.length * 3;
         sx += nw + 16 + lw + 44;
-        if (i === 0) { c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(sx - 24, sy - 56, 2, 60); }
+        if (i === 0 && card.split.length > 1) { c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(sx - 24, sy - 56, 2, 60); }
       });
     }
     if (lines.length) {
