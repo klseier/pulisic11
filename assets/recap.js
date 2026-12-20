@@ -28,7 +28,7 @@
       unb: "Defeats when he scored", unbK: "Lucky charm", wins: "wins", draws: "draws",
       usaG: "Goals for the USA", usaK: "4th all-time",
       mins: "Minutes on the pitch", minsK: "Club and country", matches: "matches",
-      mvp: "MVP awards", mvpK: "Voted by Milan fans",
+      mvp: "Player of the Match", mvpK: "Serie A awards", fansMvp: "MVP · Milan fans' vote",
       posts: "Posts in 2026", likes: "Likes in 2026", top: "Top post of 2026",
       fans: "Followers", fansK: "Thank you",
       milan: "AC Milan", usa: "USA"
@@ -48,7 +48,7 @@
       unb: "Sconfitte quando segna", unbK: "Portafortuna", wins: "vittorie", draws: "pareggi",
       usaG: "Gol con gli USA", usaK: "4° di sempre",
       mins: "Minuti in campo", minsK: "Club e nazionale", matches: "partite",
-      mvp: "Premi MVP", mvpK: "Votati dai tifosi del Milan",
+      mvp: "Player of the Match", mvpK: "Premi Serie A", fansMvp: "MVP · voto dei tifosi",
       posts: "Post nel 2026", likes: "Like nel 2026", top: "Post top del 2026",
       fans: "Follower", fansK: "Grazie",
       milan: "Milan", usa: "USA"
@@ -84,9 +84,10 @@
     ["2026-11-17", "W"], ["2026-11-22", "W"], ["2026-11-26", "W"], ["2026-12-13", "D"], ["2026-12-19", "D"]
   ];
   var USA_TOTAL = 36;
-  // minutes and matches in 2026, all competitions (Milan: Serie A Jan–May 1,016 in 19 · Serie A Aug–Dec 982 in 13 ·
-  // Europa League 189 in 5; USA: friendlies 71+45+45+62, World Cup 224 in 4, Nations League 81+65)
-  var MINUTES = 2780, MATCHES = 47;
+  // minutes and matches in 2026, all competitions, summed match by match from Flashscore's log (1 Jan – 19 Dec)
+  var MINUTES = 2781, MATCHES = 47;
+  // Lega Serie A "Panini Player of the Match" in 2026: Milan–Lecce (20 Sep), Udinese–Milan (25 Oct), Genoa–Milan (8 Nov), Milan–Como (19 Dec)
+  var POTM = 4;
   // AC Milan fans' MVP vote won in 2026: Genoa (8 Jan), Lecce (20 Sep), Genoa (8 Nov), Frosinone (22 Nov), Napoli (13 Dec), Como (19 Dec)
   var MVP = 6;   // career goals for the USA after 17 Nov 2026
 
@@ -152,7 +153,7 @@
       { id: "assists", kind: "stat", k: t("head"), n: num(S.a), l: t("assists"), split: [{ n: S.ma, l: t("milan") }, { n: S.ua, l: t("usa") }] },
       { id: "unbeaten", kind: "stat", k: t("unbK"), n: String(S.rec.L), l: t("unb"), split: [{ n: S.rec.W, l: t("wins") }, { n: S.rec.D, l: t("draws") }] },
       { id: "minutes", kind: "stat", k: t("minsK"), n: num(MINUTES), l: t("mins"), split: [{ n: MATCHES, l: t("matches") }] },
-      { id: "mvp", kind: "stat", k: t("mvpK"), n: String(MVP), l: t("mvp"), gold: true },
+      { id: "mvp", kind: "stat", k: t("mvpK"), n: String(POTM), l: t("mvp"), gold: true, split: [{ n: MVP, l: t("fansMvp") }] },
       { id: "fifty", kind: "stat", k: t("msK"), n: "50", l: t("ms"), sub: day("2026-12-19") + " · " + fiftyLine, gold: true },
       { id: "usa", kind: "stat", k: t("usaK"), n: String(S.usaTotal), l: t("usaG"), usa: true },
       { id: "worldcup", kind: "para", k: t("wcK"), title: t("wcT"), text: t("wcP"), usa: true },
