@@ -22,10 +22,10 @@ window.SITE_DATA = {
     contractUntil: "2031-06-30",
     nickname: "Captain America",
     nationalTeam: "USA",
-    nationalCoach: "Mauricio Pochettino",
-    caps: 90,
-    intlGoals: 33,
-    intlAsOf: "2026-10-30",
+    nationalCoach: "Roberto Martínez",   // named 21 Dec 2026
+    caps: 92,
+    intlGoals: 36,
+    intlAsOf: "2026-11-17",
   },
 
   /* ---------------------------------------------------------------
